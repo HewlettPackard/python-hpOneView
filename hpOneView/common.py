@@ -648,7 +648,6 @@ def make_port_config_info(enclosure, bay, port, speed='Auto'):
             'desiredSpeed': speed
             }
 
-
 def make_EnclosureGroupV200(associatedLIGs, name,
                             powerMode='RedundantPowerSupply'):
     """ Create an EnclosureGroupV200 dictionary
@@ -740,9 +739,9 @@ def make_storage_system_dict(mdom, udom, mports, uports):
         }
 
 
-def make_ProfileConnectionV4(cid, name, networkUri, connectionBoot=None,
-                             functionType='Ethernet', mac=None,
-                             macType='Virtual', portId='Auto',
+def make_ProfileConnectionV4(cid, name, networkUri, profileTemplateConnection,
+                             connectionBoot=None, functionType='Ethernet', 
+                             mac=None, macType='Virtual', portId='Auto',
                              requestedMbps=None, wwnn=None, wwpn=None,
                              wwpnType='Virtual'):
     """ Create a ProfileConnectionV4 dictionary
@@ -775,6 +774,9 @@ def make_ProfileConnectionV4(cid, name, networkUri, connectionBoot=None,
             /rest/server-profiles/available-networks to retrieve the list of
             available Ethernet networks, Fibre Channel networks and network
             sets that are available along with their respective ports.
+        profileTemplateConnection:
+            Specifies if the connection list is to be used in defining a server 
+            profile template.
         portId:
             Identifies the port (FlexNIC) used for this connection, for
             example 'Flb 1:1-a'. The port can be automatically selected by
@@ -818,20 +820,31 @@ def make_ProfileConnectionV4(cid, name, networkUri, connectionBoot=None,
 
     Returns: dict
     """
-    return {
-        'boot': connectionBoot,
-        'functionType': functionType,
-        'id': cid,
-        'mac': mac,
-        'macType': macType,
-        'name': name,
-        'networkUri': networkUri,
-        'portId': portId,
-        'requestedMbps': requestedMbps,
-        'wwnn': wwnn,
-        'wwpn': wwpn,
-        'wwpnType': wwpnType,
-    }
+    if profileTemplateConnection:
+        return {
+            'boot': connectionBoot,
+            'functionType': functionType,
+            'id': cid,            
+            'name': name,
+            'networkUri': networkUri,
+            'portId': portId,
+            'requestedMbps': requestedMbps,            
+        }
+    else :
+        return {
+            'boot': connectionBoot,
+            'functionType': functionType,
+            'id': cid,
+            'mac': mac,
+            'macType': macType,
+            'name': name,
+            'networkUri': networkUri,
+            'portId': portId,
+            'requestedMbps': requestedMbps,
+            'wwnn': wwnn,
+            'wwpn': wwpn,
+            'wwpnType': wwpnType,
+        }
 
 
 def make_ConnectionBoot(priority='Primary',
@@ -881,6 +894,73 @@ def make_BootTarget(arrayWwpn=None, lun=None):
     """
     return [{'arrayWwpn': arrayWwpn,
              'lun': lun}]
+
+
+def make_ServerProfileTemplateV2(name=None,
+                                 bootSettings=None,
+                                 bootModeSettings=None,
+                                 description=None,
+                                 firmwareSettingsV3=None,
+                                 serverProfileDescription=None,
+                                 serverHardwareTypeUri=None,
+                                 enclosureGroupUri=None,
+                                 affinity=None,
+                                 hideUnusedFlexNics=None,
+                                 profileConnectionV4=None):
+
+    """
+    Create a ServerProfileTemplateV1 dictionary for use with the V200 API
+    Args:
+        name:
+            Unique name of the Server Profile Template
+        bootSettings:
+            Dictionary that indicates that the server will attempt to boot from
+            this connection. This object can only be specified if
+            "boot.manageBoot" is set to 'true'
+        bootModeSetting:
+            Dictionary that describes the boot mode settings to be confiured on
+            Gen9 and newer servers.
+        description:
+            Description of the Server Profile Template
+        firmwareSettingsV3:
+            FirmwareSettingsV3 disctionary that defines the firmware baseline
+            and managemnt
+        serverProfileDescription:
+            The description of the server profiles created from this template.
+        serverHardwareTypeUri:
+            Identifies the server hardware type for which the Server Profile
+            was designed. The serverHardwareTypeUri is determined when the
+            profile is created.
+        enclosureGroupUri:
+             Identifies the enclosure group for which the Server Profile Template
+             was designed. The enclosureGroupUri is determined when the profile
+             template is created and cannot be modified.
+        affinity:
+            This identifies the behavior of the server profile when the server
+            hardware is removed or replaced. This can be set to 'Bay' or
+            'BayAndServer'.
+        hideUnusedFlexNics:
+            This setting controls the enumeration of physical functions that do
+            not correspond to connections in a profile.
+        profileConnectionV4:
+            An array of profileConnectionV4
+
+    Returns: dict
+    """
+    return {
+            'type': 'ServerProfileTemplateV1',
+            'name': name,
+            'bootMode': bootModeSettings,
+            'boot': bootSettings,
+            'description': description,
+            'firmware': firmwareSettingsV3,
+            'serverProfileDescription': serverProfileDescription,
+            'serverHardwareTypeUri': serverHardwareTypeUri,
+            'enclosureGroupUri': enclosureGroupUri,
+            'affinity': affinity,
+            'hideUnusedFlexNics': hideUnusedFlexNics,
+            'connections': profileConnectionV4}
+
 
 def make_ServerProfileV5(affinity='Bay',
                          biosSettings=None,
@@ -1306,6 +1386,11 @@ def make_StoragePathV2(connectionId=None, isEnabled=True,
 def make_powerstate_dict(state, control):
     return {'powerState': state,
             'powerControl': control}
+
+
+def make_server_type_dict(name, description):
+    return {'name': name,
+            'description': description}
 
 
 def make_ls_firmware_dict(action, sppUri, force='true'):
