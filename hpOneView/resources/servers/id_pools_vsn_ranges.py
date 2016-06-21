@@ -79,7 +79,7 @@ class IdPoolsVsnRanges(object):
         """
         return self._client.get(id_or_uri)
 
-    def enable(self, information, id_or_uri=None, timeout=-1):
+    def enable(self, information, id_or_uri, timeout=-1):
         """
         Enables or disables a vSN range.
 
@@ -123,7 +123,7 @@ class IdPoolsVsnRanges(object):
 
         Args:
             resource: resource
-            count: 
+            count:
                  The number of resources to return. A count of -1 requests all the items. The actual number of items in
                  the response may differ from the requested count if the sum of start and count exceed the total number
                  of items, or if returning the requested number of items would take too long.
@@ -138,7 +138,7 @@ class IdPoolsVsnRanges(object):
             'uri'] + "/allocated-fragments?start={0}&count={1}".format(start, count)
         return self._client.get(uri)
 
-    def allocate(self, information, id_or_uri=None, timeout=-1):
+    def allocate(self, information, id_or_uri, timeout=-1):
         """
         Allocates a set of IDs from a vSN range.
 
@@ -146,7 +146,7 @@ class IdPoolsVsnRanges(object):
 
         Args:
             information (dict):
-                Information to update. Can result in system specified IDs or the system reserving user-specified IDs. 
+                Information to update. Can result in system specified IDs or the system reserving user-specified IDs.
             id_or_uri: id or uri of vSN range
             timeout:
                 Timeout in seconds. Wait task completion by default. The timeout does not abort the operation
@@ -160,7 +160,7 @@ class IdPoolsVsnRanges(object):
 
         return self._client.update(information, uri, timeout=timeout)
 
-    def collect(self, information, id_or_uri=None, timeout=-1):
+    def collect(self, information, id_or_uri, timeout=-1):
         """
         Collects a set of IDs back to a vSN range.
 
@@ -168,14 +168,14 @@ class IdPoolsVsnRanges(object):
 
         Args:
             information (dict):
-                The list of IDs to be collected 
+                The list of IDs to be collected
             id_or_uri: id or uri of vSN range
             timeout:
                 Timeout in seconds. Wait task completion by default. The timeout does not abort the operation
                 in OneView, just stops waiting for its completion.
 
         Returns:
-            dict: collector containing list of collected IDs successfully collected. 
+            dict: collector containing list of collected IDs successfully collected.
 
         """
         if id_or_uri:
@@ -189,7 +189,7 @@ class IdPoolsVsnRanges(object):
 
         Args:
             resource: resource
-            count: 
+            count:
                  The number of resources to return. A count of -1 requests all the items. The actual number of items in
                  the response may differ from the requested count if the sum of start and count exceed the total number
                  of items, or if returning the requested number of items would take too long.
