@@ -42,6 +42,18 @@ oneview_client = OneViewClient(config)
 
 
 # Get by Uri
-print("Get firmware baseline resource by URI")
+print("Get firmware baseline resource by URI.")
 founded_firmware = oneview_client.firmware_drivers.get(firmware_uri)
-print("Found an firmware by uri: '%s'." % founded_firmware['name'])
+firmware_name = founded_firmware['name']
+print("Found an firmware by uri: '{0}'.".format(firmware_name))
+
+# Find an firmware by name
+print("\nGet firmware baseline resource by name.")
+founded_firmware = oneview_client.firmware_drivers.get_by('name', firmware_name)[0]
+print("Found an firmware by name: '{0}'.\n  uri = '{1}'".format(founded_firmware['name'], founded_firmware['uri']))
+
+# Get all firmwares
+print("\nGets the list of firmware baseline resources managed by the appliance.")
+all_firmwares = oneview_client.firmware_drivers.get_all()
+for firmware in all_firmwares:
+    print('  {0}'.format(firmware['name']))

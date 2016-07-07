@@ -38,6 +38,22 @@ class FirmwareDriversTest(TestCase):
         oneview_connection = connection(self.DEFAULT_HOST)
         self.resource = FirmwareDrivers(oneview_connection)
 
+    @mock.patch.object(ResourceClient, 'get_all')
+    def test_get_all(self, mock_get_all):
+        filter_by = 'name=TestName'
+        sort = 'name:ascending'
+
+        self.resource.get_all(2, 500, filter_by, sort)
+        mock_get_all.assert_called_once_with(2, 500, filter=filter_by, sort=sort)
+
+    @mock.patch.object(ResourceClient, 'get_by')
+    def test_get(self, mock_get_by):
+        property_name = 'name'
+        firmware_name = 'Service Pack for ProLiant.iso'
+
+        self.resource.get_by(property_name, firmware_name)
+        mock_get_by.assert_called_once_with(property_name, firmware_name)
+
     @mock.patch.object(ResourceClient, 'get')
     def test_get_by_id(self, mock_get):
         firmware_id = "SPP2012080.2012_0713.57"
