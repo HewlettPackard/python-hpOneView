@@ -60,3 +60,10 @@ class FirmwareDriversTest(TestCase):
 
         self.resource.get(firmware_id)
         mock_get.assert_called_once_with(firmware_id)
+
+    @mock.patch.object(ResourceClient, 'delete')
+    def test_remove(self, mock_delete):
+        fake_firmware = dict(name='Service Pack for ProLiant.iso')
+
+        self.resource.delete(fake_firmware)
+        mock_delete.assert_called_once_with(fake_firmware, force=False, timeout=-1)

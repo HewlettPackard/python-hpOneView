@@ -101,3 +101,21 @@ class FirmwareDrivers(object):
             dict: firmware baseline resource
         """
         return self._client.get(id_or_uri)
+
+    def delete(self, resource, force=False, timeout=-1):
+        """
+        Delete the firmware baseline resource with the specified id. If force is set to true, the firmware baseline
+        resource will be deleted even if it is assigned to devices.
+
+        Args:
+            resource: dict object to delete
+            force:
+                If set to true the operation completes despite any problems with
+                network connectivity or errors on the resource itself. The default is false.
+            timeout: Timeout in seconds. Wait task completion by default. The timeout does not abort the operation
+                in OneView, just stops waiting for its completion.
+
+        Returns:
+            bool:
+        """
+        return self._client.delete(resource, force=force, timeout=timeout)

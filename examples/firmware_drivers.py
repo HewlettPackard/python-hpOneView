@@ -21,8 +21,6 @@
 # THE SOFTWARE.
 ###
 
-from pprint import pprint
-from hpOneView.exceptions import HPOneViewException
 from hpOneView.oneview_client import OneViewClient
 from config_loader import try_load_from_file
 
@@ -57,3 +55,8 @@ print("\nGets the list of firmware baseline resources managed by the appliance."
 all_firmwares = oneview_client.firmware_drivers.get_all()
 for firmware in all_firmwares:
     print('  {0}'.format(firmware['name']))
+
+# Remove the firmware
+print("\nDelete the firmware baseline resource")
+oneview_client.firmware_drivers.delete(founded_firmware)
+print("Firmware deleted successfully")
