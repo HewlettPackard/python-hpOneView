@@ -37,7 +37,6 @@ __status__ = 'Development'
 
 from hpOneView.resources.resource import ResourceClient
 from hpOneView.common import extract_id_from_uri
-import os
 
 
 class ArtifactBundles(object):
@@ -211,11 +210,8 @@ class ArtifactBundles(object):
         Returns:
             bool: Successfully uploaded.
         """
-        upload_file_name = os.path.basename(file_path)
-
-        response, body = self._connection.post_multipart(self.URI, None, file_path, upload_file_name)
-
-        return body == "SUCCESS"
+        result = self._client.upload(file_path)
+        return result == "SUCCESS"
 
     def upload_backup_bundle_from_file(self, file_path, deployment_groups_id_or_uri):
         """
@@ -233,13 +229,10 @@ class ArtifactBundles(object):
         """
         deployment_groups_uri = self.build_deployment_group_uri(deployment_groups_id_or_uri)
 
-        upload_file_name = os.path.basename(file_path)
-
         uri = self.BACKUP_ARCHIVE_PATH + "?deploymentGrpUri=" + deployment_groups_uri
 
-        response, body = self._connection.post_multipart(uri, None, file_path, upload_file_name)
-
-        return body == "SUCCESS"
+        result = self._client.upload(file_path, uri)
+        return result == "SUCCESS"
 
     def create(self, resource, timeout=-1):
         """

@@ -265,3 +265,14 @@ class TaskMonitor(object):
             entity = self._connection.get(resource_uri)
 
         return task, entity
+
+    def is_task(self, obj):
+        if not obj:
+            return False
+        if not isinstance(obj, dict):
+            return False
+        if not 'category' in obj or not 'uri' in obj:
+            return False
+        if obj['category'] != 'tasks' and obj['category'] != 'backups':
+            return False
+        return True
