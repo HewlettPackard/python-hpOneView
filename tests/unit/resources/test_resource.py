@@ -1126,3 +1126,81 @@ class ResourceClientTest(unittest.TestCase):
         result = resource_client.merge_default_values(resource, default_values)
 
         self.assertEqual(result, expected)
+
+    @mock.patch.object(connection, 'post_multipart')
+    @mock.patch.object(TaskMonitor, 'is_task')
+    def test_upload_should_call_post_multipart(self, mock_is_task, mock_post_multipart):
+        uri = '/rest/testuri/'
+        filepath = "test/SPPgen9snap6.2015_0405.81.iso"
+        mock_is_task.return_value = False
+        mock_post_multipart.return_value = mock.Mock(), "SUCCESS"
+
+        self.resource_client.upload(filepath, uri)
+
+        mock_post_multipart.assert_called_once_with(uri, None, filepath, 'SPPgen9snap6.2015_0405.81.iso')
+
+    @mock.patch.object(connection, 'post_multipart')
+    @mock.patch.object(TaskMonitor, 'is_task')
+    def test_upload_should_call_post_multipart_with_resource_uri_when_uri_not_provided(self, mock_is_task, mock_post_multipart):
+        filepath = "test/SPPgen9snap6.2015_0405.81.iso"
+        mock_is_task.return_value = False
+        mock_post_multipart.return_value = mock.Mock(), "SUCCESS"
+
+        self.resource_client.upload(filepath)
+
+        mock_post_multipart.assert_called_once_with('/rest/testuri', mock.ANY, mock.ANY, mock.ANY)
+
+    @mock.patch.object(connection, 'post_multipart')
+    @mock.patch.object(TaskMonitor, 'is_task')
+    @mock.patch.object(TaskMonitor, 'wait_for_task')
+    def test_upload_should_wait_for_task_when_response_is_task(self, mock_wait4task, mock_is_task, mock_post_multipart):
+        uri = '/rest/testuri/'
+        filepath = "test/SPPgen9snap6.2015_0405.81.iso"
+        mock_is_task.return_value = True
+        mock_post_multipart.return_value = mock.Mock(), self.task
+
+        self.resource_client.upload(filepath, uri)
+
+        mock_wait4task.assert_called_once_with(self.task, -1)
+
+    @mock.patch.object(connection, 'post_multipart')
+    @mock.patch.object(TaskMonitor, 'is_task')
+    @mock.patch.object(TaskMonitor, 'wait_for_task')
+    def test_upload_should_not_wait_for_task_when_response_is_not_task(self, mock_wait4task, mock_is_task,
+                                                                       mock_post_multipart):
+        uri = '/rest/testuri/'
+        filepath = "test/SPPgen9snap6.2015_0405.81.iso"
+        mock_is_task.return_value = False
+        mock_post_multipart.return_value = mock.Mock(), "SUCCESS"
+
+        self.resource_client.upload(filepath, uri)
+
+        mock_wait4task.not_been_called()
+
+    @mock.patch.object(connection, 'post_multipart')
+    @mock.patch.object(TaskMonitor, 'is_task')
+    @mock.patch.object(TaskMonitor, 'wait_for_task')
+    def test_upload_should_return_resource_when_response_is_task(self, mock_wait4task, mock_is_task,
+                                                                 mock_post_multipart):
+        uri = '/rest/testuri/'
+        filepath = "test/SPPgen9snap6.2015_0405.81.iso"
+        mock_is_task.return_value = True
+        mock_post_multipart.return_value = mock.Mock(), self.task
+        mock_wait4task.return_value = "Result from task"
+
+        result = self.resource_client.upload(filepath, uri)
+
+        self.assertEqual(result, "Result from task")
+
+    @mock.patch.object(connection, 'post_multipart')
+    @mock.patch.object(TaskMonitor, 'is_task')
+    @mock.patch.object(TaskMonitor, 'wait_for_task')
+    def test_upload_should_return_resource_when_response_is_not_task(self, mock_wait4task, mock_is_task, mock_post_multipart):
+        uri = '/rest/testuri/'
+        filepath = "test/SPPgen9snap6.2015_0405.81.iso"
+        mock_is_task.return_value = False
+        mock_post_multipart.return_value = mock.Mock(), "SUCCESS"
+
+        result = self.resource_client.upload(filepath, uri)
+
+        self.assertEqual(result, "SUCCESS")

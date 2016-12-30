@@ -453,3 +453,27 @@ class TaskMonitorTest(unittest.TestCase):
         response = self.task_monitor.get_completed_task(task.copy())
 
         self.assertEqual(task, response)
+
+    def test_is_task_should_return_false_when_empty(self):
+        self.assertFalse(self.task_monitor.is_task(None))
+
+    def test_is_task_should_return_false_when_task_is_not_dict(self):
+        self.assertFalse(self.task_monitor.is_task('str'))
+
+    def test_is_task_should_return_false_when_task_not_have_category(self):
+        task = {"uri": "uri"}
+        self.assertFalse(self.task_monitor.is_task(task))
+
+    def test_is_task_should_return_false_when_task_not_have_uri(self):
+        task = {"category": "type"}
+        self.assertFalse(self.task_monitor.is_task(task))
+
+    def test_is_task_should_return_true_when_category_is_tasks(self):
+        task = {"category": "tasks",
+                "uri": "/path"}
+        self.assertTrue(self.task_monitor.is_task(task))
+
+    def test_is_task_should_return_true_when_category_is_backups(self):
+        task = {"category": "backups",
+                "uri": "/path"}
+        self.assertTrue(self.task_monitor.is_task(task))
