@@ -178,7 +178,6 @@ class OneViewClient(object):
         self.__os_deployment_plans = None
         self.__os_deployment_servers = None
         self.__certificate_rabbitmq = None
-        self.__certificate_rabbitmq = None
         self.__appliance_time_and_locale_configuration = None
         # TODO: Implement: con.set_trusted_ssl_bundle(args.cert)
 
