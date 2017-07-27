@@ -97,6 +97,7 @@ pprint(response)
 
 # Extract an Artifact Bundle
 print("\nExtract an Artifact Bundle")
+artifact_bundle['uri'] += '?extract=true&forceImport=true'
 response = image_streamer_client.artifact_bundles.extract_bundle(artifact_bundle)
 pprint(response)
 
