@@ -102,10 +102,13 @@ from hpOneView.resources.activity.alerts import Alerts
 from hpOneView.resources.activity.events import Events
 from hpOneView.resources.uncategorized.os_deployment_plans import OsDeploymentPlans
 from hpOneView.resources.uncategorized.os_deployment_servers import OsDeploymentServers
+from hpOneView.resources.security.login_details import LoginDetails
+#from hpOneView.resources.security.login_domains import LoginDomains
 from hpOneView.resources.security.certificate_rabbitmq import CertificateRabbitMQ
 from hpOneView.resources.security.users import Users
 from hpOneView.resources.settings.appliance_node_information import ApplianceNodeInformation
 from hpOneView.resources.settings.appliance_time_and_locale_configuration import ApplianceTimeAndLocaleConfiguration
+from hpOneView.resources.settings.versions import Versions
 
 ONEVIEW_CLIENT_INVALID_PROXY = 'Invalid Proxy format'
 
@@ -189,6 +192,9 @@ class OneViewClient(object):
         self.__appliance_time_and_locale_configuration = None
         self.__appliance_node_information = None
         self.__backups = None
+        self.__versions = None
+        self.__login_details = None
+        #self.__login_domains = None
         # TODO: Implement: con.set_trusted_ssl_bundle(args.cert)
 
     @classmethod
@@ -1140,3 +1146,36 @@ class OneViewClient(object):
         if not self.__backups:
             self.__backups = Backups(self.__connection)
         return self.__backups
+    @property
+    def versions(self):
+        """
+        Gets the version API client.
+
+        Returns:
+            version:
+        """
+        if not self.__versions:
+            self.__versions = Versions(self.__connection)
+        return self.__versions
+    @property
+    def login_details(self):
+        """
+        Gets the login details API client.
+
+        Returns:
+            login details:
+        """
+        if not self.__login_details:
+            self.__login_details = LoginDetails(self.__connection)
+        return self.__login_details
+    @property
+    def login_domains(self):
+        """
+        Gets the login domain API client.
+
+        Returns:
+            login domains:
+        """
+        if not self.__login_domains:
+            self.__login_domains = LoginDomains(self.__connection)
+        return self.__login_domains
