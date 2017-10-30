@@ -23,14 +23,13 @@
 
 from pprint import pprint
 from hpOneView.oneview_client import OneViewClient
-from hpOneView.exceptions import HPOneViewException
 from config_loader import try_load_from_file
 
 config = {
-    "ip": "172.16.102.59",
+    "ip": "<oneview_ip>",
     "credentials": {
-        "userName": "administrator",
-        "password": ""
+        "userName": "<username>",
+        "password": "<password>"
     }
 }
 
@@ -41,8 +40,5 @@ oneview_client = OneViewClient(config)
 
 # Get a current version and the minimum version
 print("Get a current version and the minimum version")
-try:
-    version = oneview_client.versions.get('/rest/version')
-    pprint(version)
-except HPOneViewException as e:
-    print(e.msg)
+version = oneview_client.versions.get_version()
+pprint(version)

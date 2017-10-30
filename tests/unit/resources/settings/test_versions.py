@@ -20,10 +20,8 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 ###
-
-import unittest
-
 import mock
+import unittest
 
 from hpOneView.connection import connection
 from hpOneView.resources.settings.versions import Versions
@@ -39,5 +37,5 @@ class VersionsTest(unittest.TestCase):
     @mock.patch.object(ResourceClient, 'get')
     def test_get_with_uri_called_once(self, mock_get):
         uri = '/rest/version'
-        self._client.get(uri)
+        self._client.get_version()
         mock_get.assert_called_once_with(uri)

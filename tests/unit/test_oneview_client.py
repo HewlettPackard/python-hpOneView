@@ -76,6 +76,7 @@ from hpOneView.resources.activity.events import Events
 from hpOneView.resources.security.certificate_rabbitmq import CertificateRabbitMQ
 from hpOneView.resources.security.users import Users
 from hpOneView.resources.settings.appliance_node_information import ApplianceNodeInformation
+from hpOneView.resources.settings.versions import Versions
 from hpOneView.resources.settings.appliance_time_and_locale_configuration import ApplianceTimeAndLocaleConfiguration
 from tests.test_utils import mock_builtin
 
@@ -765,3 +766,11 @@ class OneViewClientTest(unittest.TestCase):
     def test_lazy_loading_appliance_time_and_locale_configuration(self):
         appliance_time_and_locale_configuration = self._oneview.appliance_time_and_locale_configuration
         self.assertEqual(appliance_time_and_locale_configuration, self._oneview.appliance_time_and_locale_configuration)
+
+    def test_current_version_and_minimum_version(self):
+        version = self._oneview.versions
+        self.assertIsInstance(version, Versions)
+
+    def test_lazy_loading_appliance_version_information(self):
+        version = self._oneview.versions
+        self.assertEqual(version, self._oneview.versions)

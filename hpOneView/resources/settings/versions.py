@@ -43,15 +43,15 @@ class Versions(object):
     def __init__(self, con):
         self._client = ResourceClient(con, self.URI)
 
-    def get(self, id_or_uri):
+    def get_version(self):
         """
         Retrieves current version and minimum version.
 
         Note:
             This request does not require Auth or X-Api-Version headers
-            
+
         Returns:
             dict: version
         """
-        version = self._client.get(id_or_uri)
+        version = self._client.get(self.URI)
         return version
