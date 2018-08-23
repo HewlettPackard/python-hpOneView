@@ -341,9 +341,7 @@ class OneViewClient(object):
         Returns:
             FcNetworks:
         """
-        if not self.__fc_networks:
-            self.__fc_networks = FcNetworks(self.__connection)
-        return self.__fc_networks
+        return FcNetworks(self.__connection)
 
     @property
     def fcoe_networks(self):
@@ -618,9 +616,7 @@ class OneViewClient(object):
         Returns:
             Enclosures:
         """
-        if not self.__enclosures:
-            self.__enclosures = Enclosures(self.__connection)
-        return self.__enclosures
+        return Enclosures(self.__connection)
 
     @property
     def logical_enclosures(self):
@@ -909,9 +905,7 @@ class OneViewClient(object):
         Returns:
             FirmwareBundles:
         """
-        if not self.__firmware_bundles:
-            self.__firmware_bundles = FirmwareBundles(self.__connection)
-        return self.__firmware_bundles
+        return FirmwareBundles(self.__connection)
 
     @property
     def uplink_sets(self):

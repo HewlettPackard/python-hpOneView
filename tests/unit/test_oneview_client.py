@@ -79,6 +79,7 @@ from hpOneView.resources.security.users import Users
 from hpOneView.resources.settings.appliance_node_information import ApplianceNodeInformation
 from hpOneView.resources.settings.appliance_time_and_locale_configuration import ApplianceTimeAndLocaleConfiguration
 from hpOneView.resources.settings.versions import Versions
+from hpOneView.resources.settings.firmware_bundles import FirmwareBundles
 from tests.test_utils import mock_builtin
 from hpOneView.resources.settings.licenses import Licenses
 
@@ -387,10 +388,6 @@ class OneViewClientTest(unittest.TestCase):
     def test_fc_networks_has_value(self):
         self.assertIsNotNone(self._oneview.fc_networks)
 
-    def test_lazy_loading_fc_networks(self):
-        fcn = self._oneview.fc_networks
-        self.assertEqual(fcn, self._oneview.fc_networks)
-
     def test_connection_type(self):
         self.assertIsInstance(self._oneview.connection, connection)
 
@@ -437,10 +434,6 @@ class OneViewClientTest(unittest.TestCase):
     def test_lazy_loading_metric_streaming(self):
         metric = self._oneview.metric_streaming
         self.assertEqual(metric, self._oneview.metric_streaming)
-
-    def test_lazy_loading_enclosures(self):
-        enclosures = self._oneview.enclosures
-        self.assertEqual(enclosures, self._oneview.enclosures)
 
     def test_lazy_loading_switches(self):
         switches = self._oneview.switches
@@ -574,9 +567,11 @@ class OneViewClientTest(unittest.TestCase):
         firmware_drivers = self._oneview.firmware_drivers
         self.assertEqual(firmware_drivers, self._oneview.firmware_drivers)
 
-    def test_lazy_loading_firmware_bundles(self):
-        firmware_bundles = self._oneview.firmware_bundles
-        self.assertEqual(firmware_bundles, self._oneview.firmware_bundles)
+    def test_firmware_bundles_has_right_type(self):
+        self.assertIsInstance(self._oneview.firmware_bundles, FirmwareBundles)
+
+    def test_firmware_bundles_has_value(self):
+        self.assertIsNotNone(self._oneview.firmware_bundles)
 
     def test_migratable_vc_domains_has_right_type(self):
         self.assertIsInstance(self._oneview.migratable_vc_domains, MigratableVcDomains)
