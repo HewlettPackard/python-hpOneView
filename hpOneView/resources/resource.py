@@ -1209,7 +1209,7 @@ class ResourceClient(object):
 
         return self.__do_post(uri, resource, timeout, custom_headers)
 
-    def upload(self, file_path, uri=None, timeout=-1):
+    def upload(self, file_path, uri=None, timeout=-1, custom_headers=None):
         """
         Makes a multipart request.
 
@@ -1221,6 +1221,8 @@ class ResourceClient(object):
             timeout:
                 Timeout in seconds. Wait for task completion by default. The timeout does not abort the operation
                 in OneView; it just stops waiting for its completion.
+            custom_headers:
+                Allows set specific HTTP headers.
 
         Returns:
             dict: Response body.
@@ -1229,7 +1231,7 @@ class ResourceClient(object):
             uri = self._uri
 
         upload_file_name = os.path.basename(file_path)
-        task, entity = self._connection.post_multipart_with_response_handling(uri, file_path, upload_file_name)
+        task, entity = self._connection.post_multipart_with_response_handling(uri, file_path, upload_file_name, custom_headers)
 
         if not task:
             return entity

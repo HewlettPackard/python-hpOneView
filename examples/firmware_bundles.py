@@ -37,12 +37,15 @@ config = {
 # To run this example you must define a path to a valid file
 firmware_path = "<path_to_firmware_bundle>"
 
+# Use the below option to specify additional request headers as required
+custom_headers = {'initialScopeUris': '<Scope_Uris>'}
+
 # Try load config from a file (if there is a config file)
 config = try_load_from_file(config)
 oneview_client = OneViewClient(config)
 
 # Upload a firmware bundle
 print("\nUpload a firmware bundle")
-firmware_bundle_information = oneview_client.firmware_bundles.upload(file_path=firmware_path)
+firmware_bundle_information = oneview_client.firmware_bundles.upload(file_path=firmware_path, custom_headers=custom_headers)
 print("\n Upload successful! Firmware information returned: \n")
-pprint(firmware_bundle_information)
+pprint(firmware_bundle_information['name'])

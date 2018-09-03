@@ -1,4 +1,14 @@
-# 4.7.1
+# 5.0.0 (Unreleased)
+#### Notes
+Major release where the resource file is revamped, so that it can be used to instantiate the resource object.
+Addition helper methods where necessary to make the sdk more user friendly and to reduce the dependency on hard coded values.
+
+#### Breaking changes
+Resource file now instantiates the object, which is used to directly call the available methods.
+
+#### Features supported with current release:
+- Firmware Bundle
+
 #### Bug fixes
 - [#364] (https://github.com/HewlettPackard/python-hpOneView/issues/364) Bug in index_resources.get_all()
 
