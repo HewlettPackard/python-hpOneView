@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 ###
-# (C) Copyright (2012-2017) Hewlett Packard Enterprise Development LP
+# (C) Copyright (2012-2019 Hewlett Packard Enterprise Development LP
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -31,10 +31,11 @@ from future import standard_library
 standard_library.install_aliases()
 
 
-from hpOneView.resources.resource import ResourceClient
+from hpOneView.resources.resource import (Resource, ResourceUtilizationMixin,
+                                          ResourcePatchMixin, ensure_resource_client)
 
 
-class ServerHardware(object):
+class ServerHardware(ResourcePatchMixin, ResourceUtilizationMixin, Resource):
     """
     The server hardware resource is a representation of a physical server.
     The server hardware resource provides methods for server management tasks such
@@ -172,7 +173,7 @@ class ServerHardware(object):
         Returns:
             dict: Created rack-mount server.
         """
-        return self._client.create(information, timeout=timeout)
+        return self.create(information, timeout=timeout)
 
     def add_multiple_servers(self, information, timeout=-1):
         """
@@ -192,44 +193,15 @@ class ServerHardware(object):
         Returns:
             dict: Created rack-mount servers.
         """
-        uri = self._client.build_uri(self.URI) + "/discovery"
-        return self._client.create(information, uri=uri, timeout=timeout)
+        uri = "{}/discovery".format(self.URI)
+        return self.create(information, uri=uri, timeout=timeout)
 
-    def get(self, id_or_uri):
-        """
-        Gets a server hardware resource by ID or by URI.
-
-        Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
-
-        Returns:
-            dict: The server hardware resource
-        """
-        return self._client.get(id_or_uri)
-
-    def get_by(self, field, value):
-        """
-        Gets all server hardware that match the filter.
-
-        The search is case-insensitive.
-
-        Args:
-            field: Field name to filter.
-            value: Value to filter.
-
-        Returns:
-            dict
-        """
-        return self._client.get_by(field, value)
-
-    def remove(self, resource, force=False, timeout=-1):
+    def remove(self, force=False, timeout=-1):
         """
         Removes the rackserver with the specified URI.
         Note: This operation is only supported on appliances that support rack-mounted servers.
 
         Args:
-            resource (dict):
-                Object to delete.
             force (bool):
                 If set to true, the operation completes despite any problems with
                 network connectivity or errors on the resource itself. The default is false.
@@ -240,41 +212,37 @@ class ServerHardware(object):
         Returns:
             bool: Indicates whether the resource was successfully removed.
         """
-        return self._client.delete(resource, force=force, timeout=timeout)
+        return self.delete(force=force, timeout=timeout)
 
-    def get_bios(self, id_or_uri):
+    @ensure_resource_client
+    def get_bios(self):
         """
         Gets the list of BIOS/UEFI values currently set on the physical server.
-
-        Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
 
         Returns:
             dict: Dictionary of BIOS/UEFI values.
         """
-        uri = self._client.build_uri(id_or_uri) + "/bios"
-        return self._client.get(uri)
+        uri = "{}/bios".format(self.data["uri"])
+        return self._helper.do_get(uri)
 
-    def get_environmental_configuration(self, id_or_uri):
+    @ensure_resource_client
+    def get_environmental_configuration(self):
         """
         Gets the settings that describe the environmental configuration (supported feature set, calibrated minimum and
         maximum power, location and dimensions, etc.) of the server hardware resource.
 
-        Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
-
         Returns:
             dict: Environmental configuration settings.
         """
-        uri = self._client.build_uri(id_or_uri) + "/environmentalConfiguration"
-        return self._client.get(uri)
+        uri = "{}/environmentalConfiguration".format(self.data["uri"])
+        return self._helper.do_get(uri)
 
-    def update_environmental_configuration(self, configuration, id_or_uri, timeout=-1):
+    @ensure_resource_client
+    def update_environmental_configuration(self, configuration, timeout=-1):
         """
         Sets the calibrated max power of an unmanaged or unsupported server hardware resource.
 
         Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
             configuration (dict): Environmental configuration.
             timeout: Timeout in seconds. Wait for task completion by default. The timeout does not abort the operation
                 in OneView; it just stops waiting for its completion.
@@ -282,23 +250,28 @@ class ServerHardware(object):
         Returns:
             dict: Environmental configuration settings.
         """
-        uri = self._client.build_uri(id_or_uri) + "/environmentalConfiguration"
-        return self._client.update(configuration, uri, timeout=timeout)
+        uri = "{}/environmentalConfiguration".format(self.data["uri"])
+        return self._helper.update(configuration, uri, timeout=timeout)
 
-    def get_ilo_sso_url(self, id_or_uri):
+    @ensure_resource_client
+    def get_ilo_sso_url(self, ip=None):
         """
         Retrieves the URL to launch a Single Sign-On (SSO) session for the iLO web interface. If the server hardware is
         unsupported, the resulting URL will not use SSO and the iLO web interface will prompt for credentials.
         This is not supported on G7/iLO3 or earlier servers.
 
         Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
+            ip: IP address or host name of the server's iLO management processor
 
         Returns:
             URL
         """
-        uri = self._client.build_uri(id_or_uri) + "/iloSsoUrl"
-        return self._client.get(uri)
+        uri = "{}/iloSsoUrl".format(self.data["uri"])
+
+        if ip:
+            uri = "{}?ip={}".format(uri, ip)
+
+        return self._helper.do_get(uri)
 
     def get_all_firmwares(self, filter='', start=0, count=-1, query='', sort=''):
         """
@@ -330,80 +303,64 @@ class ServerHardware(object):
             list: List of firmware inventory.
         """
         uri = self.URI + "/*/firmware"
-        return self._client.get_all(start, count, filter, query, sort, '', '', uri)
+        return self._helper.get_all(start, count, filter, query, sort, '', '', uri)
 
-    def get_firmware(self, id_or_uri):
+    @ensure_resource_client
+    def get_firmware(self):
         """
         Get the firmware inventory of a server.
 
         Note:
             This method is available for API version 300 or later.
 
-        Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
-
         Returns:
             dict: Server Hardware firmware.
         """
-        uri = self._client.build_uri(id_or_uri) + "/firmware"
-        return self._client.get(uri)
+        uri = "{}/firmware".format(self.data["uri"])
+        return self._helper.do_get(uri)
 
-    def patch(self, id_or_uri, operation, path, value, timeout=-1):
-        """
-        Performs a specific patch operation for the given server. If the server supports the particular operation,
-        the operation is performed and a response is returned to the caller with the results.
-
-        Args:
-            id_or_uri: Can be either the resource ID or the resource URI.
-            operation: Patch operation
-            path: Path
-            value: Value
-            timeout: Timeout in seconds. Wait for task completion by default. The timeout does not abort the operation
-                in OneView; it just stops waiting for its completion.
-
-        Returns:
-            dict: Updated resource.
-        """
-        return self._client.patch(id_or_uri, operation, path, value, timeout=timeout)
-
-    def get_java_remote_console_url(self, id_or_uri):
+    @ensure_resource_client
+    def get_java_remote_console_url(self, ip=None):
         """
         Generates a Single Sign-On (SSO) session for the iLO Java Applet console and returns the URL to launch it.
         If the server hardware is unmanaged or unsupported, the resulting URL will not use SSO and the iLO Java Applet
         will prompt for credentials. This is not supported on G7/iLO3 or earlier servers.
 
         Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
+            ip: IP address or host name of the server's iLO management processor
 
         Returns:
             URL
         """
-        uri = self._client.build_uri(id_or_uri) + "/javaRemoteConsoleUrl"
-        return self._client.get(uri)
+        uri = "{}/javaRemoteConsoleUrl".format(self.data["uri"])
 
-    def update_mp_firware_version(self, id_or_uri, timeout=-1):
+        if ip:
+            uri = "{}?ip={}".format(uri, ip)
+
+        return self._helper.do_get(uri)
+
+    @ensure_resource_client
+    def update_mp_firware_version(self, timeout=-1):
         """
         Updates the iLO firmware on a physical server to a minimum ILO firmware version required by OneView to
         manage the server.
 
         Args:
-            id_or_uri:
-                Can be either the server hardware resource ID or URI.
             timeout:
                 Timeout in seconds. Wait for task completion by default. The timeout does not abort the operation
                 in OneView; it just stops waiting for its completion.
         Returns:
             Resource
         """
-        uri = self._client.build_uri(id_or_uri) + "/mpFirmwareVersion"
-        return self._client.update_with_zero_body(uri, timeout)
+        uri = "{}/mpFirmwareVersion".format(self.data["uri"])
+        return self._helper.do_put(uri, None, timeout, None)
 
-    def update_power_state(self, configuration, id_or_uri, timeout=-1):
+    @ensure_resource_client
+    def update_power_state(self, configuration, timeout=-1):
         """
         Refreshes the server hardware to fix configuration issues.
 
         Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
             configuration (dict): Power state configuration.
             timeout: Timeout in seconds. Wait for task completion by default. The timeout does not abort the operation
                 in OneView; it just stops waiting for its completion.
@@ -411,15 +368,15 @@ class ServerHardware(object):
         Returns:
             Resource
         """
-        uri = self._client.build_uri(id_or_uri) + "/powerState"
-        return self._client.update(configuration, uri, timeout=timeout)
+        uri = "{}/powerState".format(self.data["uri"])
+        return self._helper.update(configuration, uri, timeout=timeout)
 
-    def refresh_state(self, configuration, id_or_uri, timeout=-1):
+    @ensure_resource_client
+    def refresh_state(self, configuration, timeout=-1):
         """
         Refreshes the server hardware to fix configuration issues.
 
         Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
             configuration: Refresh state configuration.
             timeout: Timeout in seconds. Wait for task completion by default. The timeout does not abort the operation
                 in OneView; it just stops waiting for its completion.
@@ -427,10 +384,11 @@ class ServerHardware(object):
         Returns:
             Resource
         """
-        uri = self._client.build_uri(id_or_uri) + "/refreshState"
-        return self._client.update(configuration, uri=uri, timeout=timeout)
+        uri = "{}/refreshState".format(self.data["uri"])
+        return self._helper.update(configuration, uri=uri, timeout=timeout)
 
-    def get_remote_console_url(self, id_or_uri):
+    @ensure_resource_client
+    def get_remote_console_url(self, ip=None):
         """
         Generates a Single Sign-On (SSO) session for the iLO Integrated Remote Console Application (IRC) and returns the
         URL to launch it. If the server hardware is unmanaged or unsupported, the resulting URL will not use SSO and the
@@ -438,24 +396,26 @@ class ServerHardware(object):
         is supported only on Windows clients.
 
         Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
+            ip: IP address or host name of the server's iLO management processor
 
         Returns:
             URL
         """
-        uri = self._client.build_uri(id_or_uri) + "/remoteConsoleUrl"
-        return self._client.get(uri)
+        uri = "{}/remoteConsoleUrl".format(self.data["uri"])
 
-    def get_physical_server_hardware(self, id_or_uri):
+        if ip:
+            uri = "{}?ip={}".format(uri, ip)
+
+        return self._helper.do_get(uri)
+
+    @ensure_resource_client
+    def get_physical_server_hardware(self):
         """
         Information describing an 'SDX' partition including a list of physical server blades represented by a server
         hardware. Used with SDX enclosures only.
 
-        Args:
-            id_or_uri: Can be either the server hardware resource ID or URI.
-
         Returns:
             Resource
         """
-        uri = self._client.build_uri(id_or_uri) + "/physicalServerHardware"
-        return self._client.get(uri)
+        uri = "{}/physicalServerHardware".format(self.data["uri"])
+        return self._helper.do_get(uri)
