@@ -44,9 +44,8 @@ class ServerHardware(ResourcePatchMixin, ResourceUtilizationMixin, Resource):
     """
     URI = '/rest/server-hardware'
 
-    def __init__(self, con):
-        self._connection = con
-        self._client = ResourceClient(con, self.URI)
+    def __init__(self, connection, data=None):
+        super(ServerHardware, self).__init__(connection, data)
 
     def get_utilization(self, id_or_uri, fields=None, filter=None, refresh=False, view=None):
         """
